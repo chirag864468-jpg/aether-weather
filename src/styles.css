@@ -56,6 +56,38 @@ a { color: inherit; }
 .live-dot { width: 6px; height: 6px; display: inline-block; border-radius: 50%; background: #78ddb5; box-shadow: 0 0 11px rgba(120,221,181,.8); flex: 0 0 auto; }
 .topbar-divider { color: #38465b; }
 .topbar-actions { display: flex; align-items: center; gap: 12px; }
+.install-button {
+  height: 36px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid rgba(139,185,255,.35);
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    rgba(114,165,232,.18),
+    rgba(120,221,181,.10)
+  );
+  color: #c8e0ff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.install-button:hover {
+  border-color: rgba(139,185,255,.7);
+  background: rgba(114,165,232,.24);
+  transform: translateY(-1px);
+}
+
+.install-button:focus-visible {
+  outline: 2px solid #9bc4ff;
+  outline-offset: 3px;
+}
 .unit-switch { border: 1px solid var(--line); background: rgba(255,255,255,.025); height: 36px; padding: 0 11px; border-radius: 10px; display: flex; gap: 7px; align-items: center; color: #72829d; font-size: 12px; cursor: pointer; }
 .unit-switch .active { color: #dceaff; font-weight: 700; }
 .unit-separator { color: #43516a; }
@@ -289,4 +321,15 @@ h1 span { color: #86a9d9; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+@media (max-width: 600px) {
+  .install-button {
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .topbar-actions {
+    gap: 7px;
+  }
 }

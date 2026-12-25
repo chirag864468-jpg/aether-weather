@@ -14,6 +14,7 @@ import {
   CloudSnow,
   CloudSun,
   Droplets,
+  Download,
   Eye,
   Gauge,
   LocateFixed,
@@ -113,7 +114,14 @@ function StatCard({
     </motion.div>
   );
 }
-
+interface BeforeInstallPromptEvent extends Event {
+  readonly platforms: string[];
+  prompt(): Promise<void>;
+  userChoice: Promise<{
+    outcome: 'accepted' | 'dismissed';
+    platform: string;
+  }>;
+}
 function App() {
   const [place, setPlace] = useState<Place>(DEFAULT_LOCATION);
   const [weather, setWeather] = useState<WeatherPayload | null>(null);
@@ -129,7 +137,47 @@ function App() {
   const [geoBusy, setGeoBusy] = useState(false);
   const [geoMessage, setGeoMessage] = useState('');
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [installPrompt, setInstallPrompt] =
+  useState<BeforeInstallPromptEvent | null>(null);
 
+const [isInstalled, setIsInstalled] = useState(false);
+
+useEffect(() => {
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+  setIsInstalled(isStandalone);
+
+  const handleBeforeInstall = (event: Event) => {
+    event.preventDefault();
+    setInstallPrompt(event as BeforeInstallPromptEvent);
+  };
+
+  const handleInstalled = () => {
+    setIsInstalled(true);
+    setInstallPrompt(null);
+  };
+
+  window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+  window.addEventListener('appinstalled', handleInstalled);
+
+  return () => {
+    window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.removeEventListener('appinstalled', handleInstalled);
+  };
+}, []);
+
+const handleInstall = async () => {
+  if (!installPrompt) {
+    alert('To install AETHER, open your browser menu and select Install app or Add to Home Screen.');
+    return;
+  }
+
+  await installPrompt.prompt();
+  await installPrompt.userChoice;
+  setInstallPrompt(null);
+};
   const refreshWeather = useCallback(async (target: Place) => {
     setLoading(true);
     setRefreshing(true);
@@ -285,6 +333,16 @@ function App() {
         </a>
         <div className="topbar-center"><span className="live-dot" /> LIVE WEATHER <span className="topbar-divider">/</span> {dateLabel}</div>
         <div className="topbar-actions">
+          {!isInstalled && (
+  <button
+    className="install-button"
+    onClick={handleInstall}
+    title="Install AETHER"
+  >
+    <Download size={16} />
+    <span>Install AETHER</span>
+  </button>
+)}
           <button className="unit-switch" onClick={() => setUnit((value) => value === 'C' ? 'F' : 'C')} aria-label="Switch temperature units">
             <span className={unit === 'C' ? 'active' : ''}>°C</span><span className="unit-separator">/</span><span className={unit === 'F' ? 'active' : ''}>°F</span>
           </button>
